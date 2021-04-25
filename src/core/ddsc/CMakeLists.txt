@@ -10,6 +10,33 @@
 # SPDX-License-Identifier: EPL-2.0 OR BSD-3-Clause
 #
 
+if (CMAKE_SYSTEM_NAME MATCHES Linux)
+  set(INSTRUMENTATION_DEFAULT ON)
+else()
+  set(INSTRUMENTATION_DEFAULT OFF)
+endif()
+option(INSTRUMENTATION_ENABLED "Enable tracing instrumentation." ${INSTRUMENTATION_DEFAULT})
+if (INSTRUMENTATION_ENABLED)
+  # TODO(christophebedard) make sure `systemtap` & `systemtap-sdt-dev` are
+  # installed and/or that `dtrace` & `sys/sdt.h` system header are available
+  message("tracing enabled")
+  add_custom_command(
+    TARGET ddsc
+    PRE_BUILD
+    # BYPRODUCTS
+    #   "${CMAKE_BINARY_DIR}/${CODECOV_FILE}"
+    #   "${CMAKE_BINARY_DIR}/${CODECOV_ARCHIVE}"
+    COMMAND dtrace ARGS
+      -C -h
+      -s ${CMAKE_CURRENT_LIST_DIR}/src/trace_probes.d
+      -o ${CMAKE_CURRENT_LIST_DIR}/src/trace_probes.h
+    COMMAND dtrace ARGS
+      -C -G
+      -s ${CMAKE_CURRENT_LIST_DIR}/src/trace_probes.d
+      -o ${CMAKE_CURRENT_LIST_DIR}/src/trace_probes.o
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+endif()
+
 prepend(srcs_ddsc "${CMAKE_CURRENT_LIST_DIR}/src/"
   dds_alloc.c
   dds_builtin.c
@@ -47,6 +74,10 @@ if (DDS_HAS_SHM)
   list(APPEND srcs_ddsc "${CMAKE_CURRENT_LIST_DIR}/src/shm_monitor.c")
 endif()
 
+if (INSTRUMENTATION_ENABLED)
+  list(APPEND srcs_ddsc "${CMAKE_CURRENT_LIST_DIR}/src/lttng.c")
+endif()
+
 prepend(hdrs_private_ddsc "${CMAKE_CURRENT_LIST_DIR}/src/"
   dds__alloc.h
   dds__builtin.h
@@ -74,6 +105,10 @@ prepend(hdrs_private_ddsc "${CMAKE_CURRENT_LIST_DIR}/src/"
   dds__serdata_builtintopic.h
   dds__get_status.h
   dds__data_allocator.h)
+
+if (INSTRUMENTATION_ENABLED)
+  list(APPEND hdrs_private_ddsc "${CMAKE_CURRENT_LIST_DIR}/src/trace_config.h")
+endif()
 
 prepend(hdrs_public_ddsc "$<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}/include>$<INSTALL_INTERFACE:include>/dds/"
   dds.h
@@ -114,6 +149,10 @@ target_include_directories(ddsc
     "${CMAKE_CURRENT_LIST_DIR}/src"
   INTERFACE
     $<INSTALL_INTERFACE:include>)
+
+if (LTTNG_ENABLED)
+  target_link_libraries(ddsc PRIVATE ${LTTNG_LIBRARIES} "-rdynamic")
+endif()
 
 install(
   DIRECTORY
