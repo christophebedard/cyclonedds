@@ -111,6 +111,21 @@ if(NOT ENABLE_SECURITY)
   message(STATUS "Building without OMG DDS Security support")
 endif()
 
+# TODO(christophebedard) remove; default=ON for testing
+option(CYCLONE_ENABLE_TRACING "Enable building with static tracepoints with LTTng." ON) #OFF
+if(CYCLONE_ENABLE_TRACING AND CMAKE_SYSTEM_NAME MATCHES Linux)
+  find_package(PkgConfig)
+  if(PkgConfig_FOUND)
+    pkg_check_modules(LTTNG lttng-ust)
+    if(LTTNG_FOUND)
+      message(STATUS "Building with LTTng instrumentation support")
+      set(DDS_HAS_LTTNG_TRACING "1")
+    else()
+      message(FATAL_ERROR "CYCLONE_ENABLE_TRACING requires lttng-ust")
+    endif()
+  endif()
+endif()
+
 configure_file(features.h.in "${CMAKE_CURRENT_BINARY_DIR}/core/include/dds/features.h")
 
 add_subdirectory(tools)
