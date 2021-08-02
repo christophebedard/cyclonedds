@@ -1201,6 +1201,7 @@ static ssize_t nn_xpack_send_rtps(struct nn_xpack * xp, const ddsi_xlocator_t *l
   else
 #endif /* DDS_HAS_SECURITY */
   {
+    // printf("nn_xpack_send_rtps\n");
     ret = ddsi_conn_write (loc->conn, &loc->c, xp->niov, xp->iov, xp->call_flags);
   }
 

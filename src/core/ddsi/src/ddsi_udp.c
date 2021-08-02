@@ -165,6 +165,7 @@ static ssize_t ddsi_udp_conn_write (ddsi_tran_conn_t conn_cmn, const ddsi_locato
 #if MSG_NOSIGNAL && !LWIP_SOCKET
   sendflags |= MSG_NOSIGNAL;
 #endif
+  // printf("ddsi_udp_conn_write\n");
   do {
     rc = ddsrt_sendmsg (conn->m_sock, &msg, sendflags, &ret);
 #if defined _WIN32 && !defined WINCE

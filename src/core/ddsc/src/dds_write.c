@@ -361,8 +361,10 @@ dds_return_t dds_write_impl (dds_writer *wr, const void * data, dds_time_t tstam
 
     if (w_rc >= 0) {
       /* Flush out write unless configured to batch */
-      if (!wr->whc_batch)
+      if (!wr->whc_batch) {
+        // printf("nn_xpack_send\n");
         nn_xpack_send (wr->m_xp, false);
+      }
       ret = DDS_RETCODE_OK;
     } else if (w_rc == DDS_RETCODE_TIMEOUT) {
       ret = DDS_RETCODE_TIMEOUT;

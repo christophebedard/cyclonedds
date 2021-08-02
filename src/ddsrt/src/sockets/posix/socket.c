@@ -535,6 +535,8 @@ ddsrt_sendmsg(
   if ((n = sendmsg(sock, msg, flags)) != -1) {
     assert(n >= 0);
     *sent = n;
+    // printf("ddsrt_sendmsg: %d, %p, %d\n", sock, msg, flags);
+    // TRACEPOINT(sendmsg);
     return DDS_RETCODE_OK;
   }
 
