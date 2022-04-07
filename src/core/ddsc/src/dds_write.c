@@ -28,6 +28,7 @@
 #include "dds/ddsi/q_radmin.h"
 #include "dds/ddsi/ddsi_domaingv.h"
 #include "dds/ddsi/ddsi_deliver_locally.h"
+#include "tracing_lttng.h"
 
 #include "dds/ddsc/dds_loan_api.h"
 #include "dds__loan.h"
@@ -584,6 +585,8 @@ dds_return_t dds_write_impl (dds_writer *wr, const void * data, dds_time_t tstam
 
   if (data == NULL)
     return DDS_RETCODE_BAD_PARAMETER;
+
+  TRACEPOINT(write, (const void *)wr, data, tstamp);
 
   // 2. Topic filter
   if (!evalute_topic_filter (wr, data, writekey))
