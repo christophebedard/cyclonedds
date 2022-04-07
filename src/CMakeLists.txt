@@ -94,7 +94,8 @@ if(NOT ENABLE_SECURITY)
   message(STATUS "Building without OMG DDS Security support")
 endif()
 
-option(CYCLONE_ENABLE_TRACING "Enable building with static tracepoints with LTTng." OFF)
+# TODO make OFF by default
+option(CYCLONE_ENABLE_TRACING "Enable building with static tracepoints with LTTng." ON)
 if(CYCLONE_ENABLE_TRACING AND CMAKE_SYSTEM_NAME MATCHES Linux)
   find_package(PkgConfig)
   if(PkgConfig_FOUND)
